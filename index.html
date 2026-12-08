@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -9,6 +8,12 @@
     <style>
         * {
             box-sizing: border-box;
+        }
+
+        :root {
+            /* حجم الورقة: يتحدد بالأصغر بين ارتفاع الشاشة وعرضها */
+            --card-h: min(23dvh, 21vw);
+            --card-w: calc(var(--card-h) * 0.79);
         }
 
         body {
@@ -27,6 +32,7 @@
             display: flex;
             flex-direction: column;
 
+            background-color: #17251f;
             background-image: url("table-icon/table.jpeg");
             background-size: 100% 100%;
             background-position: center;
@@ -115,7 +121,7 @@
         }
 
         .opponent-top {
-            top: 5%;
+            top: 2%;
             left: 50%;
             transform: translateX(-50%);
         }
@@ -132,7 +138,7 @@
             transform: translateY(-50%);
         }
 
-        /* مجموعة الأوراق */
+        /* مجموعة السحب والرمي (بنفس حجم أوراق اللاعب) */
 
         #deck-area {
             position: absolute;
@@ -146,25 +152,36 @@
 
         #draw-pile,
         #discard-pile {
-            width: clamp(45px, 13vw, 65px);
-            height: clamp(65px, 19vw, 90px);
-            border: 2px solid #d6b66a;
+            width: var(--card-w);
+            height: var(--card-h);
             border-radius: 6px;
-            background: rgba(255, 255, 255, 0.08);
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        #discard-pile {
+            border: 2px solid #d6b66a;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        #draw-pile img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 6px;
+            display: block;
         }
 
         /* منطقة اللاعب */
 
         #player-area {
-            flex: 0 0 22%;
-            min-height: 0;
+            flex: 0 0 auto;
+            height: calc(var(--card-h) * 1.85 + 34px);
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 5px 0;
+            justify-content: flex-end;
+            gap: 6px;
+            padding: 0 0 4px;
         }
 
         #player-info {
@@ -176,62 +193,45 @@
             color: #49351b;
         }
 
-        /* أوراق اللاعب */
+        /* أوراق اللاعب: سطران */
 
         #player-cards {
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            width: 95%;
-            height: 75%;
-            gap: 2px;
-            direction: ltr;
-            min-width: 0;
+            width: 98%;
+        }
+
+        .card-row {
+            display: flex;
+            direction: rtl;               /* أول ورقة في اليمين */
+            justify-content: center;
+            width: 100%;
+        }
+
+        .card-row + .card-row {
+            margin-top: calc(var(--card-h) * -0.15);   /* تداخل بسيط بين السطرين */
         }
 
         .playing-card {
-            flex: 1 1 0;
-            width: 0;
-            min-width: 0;
-            height: 100%;
-            max-width: 8%;
+            position: relative;
+            flex: 0 0 auto;
+            width: var(--card-w);
+            height: var(--card-h);
             object-fit: contain;
             border-radius: 6px;
             transition: transform 0.2s ease;
             cursor: pointer;
         }
 
-        .playing-card:hover {
-            transform: translateY(-8px);
+        /* تداخل أفقي: الورقة تغطي 25% من التي بجانبها */
+        .card-row .playing-card:not(:first-child) {
+            margin-inline-start: calc(var(--card-w) * -0.25);
         }
 
-        /* الشاشات الصغيرة */
-
-        @media (max-width: 380px) {
-            #top-bar {
-                padding: 5px 10px;
-            }
-
-            #score-board {
-                gap: 5px;
-            }
-
-            #score-board span {
-                padding: 5px 6px;
-            }
-
-            #settings {
-                gap: 4px;
-            }
-
-            #player-info {
-                width: 94%;
-            }
-
-            #player-cards {
-                width: 98%;
-                gap: 1px;
-            }
+        .playing-card:hover {
+            transform: translateY(-12px);
+            z-index: 500 !important;
         }
 
     </style>
@@ -298,7 +298,9 @@
 
             <div id="deck-area">
 
-                <div id="draw-pile"></div>
+                <div id="draw-pile">
+                    <img src="card/backcard1.webp" alt="Back">
+                </div>
 
                 <div id="discard-pile"></div>
 
@@ -314,25 +316,12 @@
 
         <div id="player-info">
             <span>اسم اللاعب</span>
-            <span>13 ورقة</span>
+            <span id="cards-count">13 ورقة</span>
         </div>
 
         <div id="player-cards">
-
-            <img class="playing-card" src="card/cardApick.webp" alt="Card">
-            <img class="playing-card" src="card/card2pick.webp" alt="Card">
-            <img class="playing-card" src="card/card3pick.webp" alt="Card">
-            <img class="playing-card" src="card/card4pick.webp" alt="Card">
-            <img class="playing-card" src="card/card5pick.webp" alt="Card">
-            <img class="playing-card" src="card/card6pick.webp" alt="Card">
-            <img class="playing-card" src="card/card7pick.webp" alt="Card">
-            <img class="playing-card" src="card/card8pick.webp" alt="Card">
-            <img class="playing-card" src="card/card9pick.webp" alt="Card">
-            <img class="playing-card" src="card/card10pick.webp" alt="Card">
-            <img class="playing-card" src="card/cardJpick.webp" alt="Card">
-            <img class="playing-card" src="card/cardQpick.webp" alt="Card">
-            <img class="playing-card" src="card/cardKpick.webp" alt="Card">
-
+            <div class="card-row" id="row-top"></div>
+            <div class="card-row" id="row-bottom"></div>
         </div>
 
     </footer>
@@ -341,41 +330,97 @@
 
 <script>
 
-    const suits = [
-        "pick",
-        "coeur",
-        "carreau",
-        "trefle"
-    ];
+    // ===== إنشاء المجموعة =====
+
+    const suits = ["pick", "coeur", "carreau", "trefle"];
 
     const ranks = [
         "A", "2", "3", "4", "5", "6", "7",
         "8", "9", "10", "J", "Q", "K"
     ];
 
+    // ظهر الورقة: الحزمة 1 والحزمة 2
+    const backImages = {
+        1: "card/backcard1.webp",
+        2: "card/backcard2.webp"
+    };
+
     let deck = [];
 
     for (let pack = 1; pack <= 2; pack++) {
-
         for (const suit of suits) {
-
             for (const rank of ranks) {
-
                 deck.push({
                     id: `${pack}-${rank}-${suit}`,
                     rank: rank,
                     suit: suit,
                     image: `card/card${rank}${suit}.webp`,
+                    back: backImages[pack],
                     pack: pack
                 });
-
             }
-
         }
-
     }
 
     console.log("عدد الأوراق:", deck.length); // 104
+
+    // ===== الخلط =====
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // ===== الترتيب: النوع ثم الرقم =====
+
+    const suitOrder = ["pick", "coeur", "trefle", "carreau"];
+    const rankOrder = ranks; // A 2 3 ... 10 J Q K
+
+    function sortHand(hand) {
+        return hand.sort((a, b) => {
+            const s = suitOrder.indexOf(a.suit) - suitOrder.indexOf(b.suit);
+            if (s !== 0) return s;
+            return rankOrder.indexOf(a.rank) - rankOrder.indexOf(b.rank);
+        });
+    }
+
+    // ===== العرض: سطران، من اليمين إلى اليسار ومن فوق إلى تحت =====
+
+    function renderHand(hand) {
+        const rowTop = document.getElementById("row-top");
+        const rowBottom = document.getElementById("row-bottom");
+
+        rowTop.innerHTML = "";
+        rowBottom.innerHTML = "";
+
+        const perRow = Math.ceil(hand.length / 2); // 13 ورقة: 7 فوق و6 تحت
+
+        hand.forEach((card, i) => {
+            const img = document.createElement("img");
+            img.className = "playing-card";
+            img.src = card.image;
+            img.alt = `${card.rank} ${card.suit}`;
+
+            if (i < perRow) {
+                img.style.zIndex = 20 - i;          // السطر العلوي
+                rowTop.appendChild(img);
+            } else {
+                img.style.zIndex = 40 - (i - perRow); // السطر السفلي فوق العلوي
+                rowBottom.appendChild(img);
+            }
+        });
+
+        document.getElementById("cards-count").textContent = `${hand.length} ورقة`;
+    }
+
+    // ===== توزيع 13 ورقة للاعب =====
+
+    shuffle(deck);
+    const playerHand = sortHand(deck.splice(0, 13));
+    renderHand(playerHand);
 
 </script>
 
