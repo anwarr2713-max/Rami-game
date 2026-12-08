@@ -330,6 +330,338 @@
 
 <script>
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rami Game</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* حجم الورقة: يتحدد بالأصغر بين ارتفاع الشاشة وعرضها */
+            --card-h: min(23dvh, 21vw);
+            --card-w: calc(var(--card-h) * 0.79);
+        }
+
+        body {
+            margin: 0;
+            background: #17251f;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #game {
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+
+            background-color: #17251f;
+            background-image: url("table-icon/table.jpeg");
+            background-size: 100% 100%;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* الشريط العلوي */
+
+        #top-bar {
+            flex: 0 0 12%;
+            min-height: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 20px;
+        }
+
+        #score-board {
+            display: flex;
+            gap: 10px;
+            font-size: clamp(11px, 2.5vw, 18px);
+        }
+
+        #score-board span {
+            background: rgba(214, 182, 106, 0.25);
+            border: 1px solid #bd9140;
+            border-radius: 8px;
+            padding: 7px 10px;
+            color: #49351b;
+        }
+
+        #settings {
+            display: flex;
+            gap: 8px;
+        }
+
+        #settings button {
+            background: #d6b66a;
+            border: 1px solid #a77b2e;
+            border-radius: 10px;
+            padding: 7px;
+            font-size: clamp(15px, 4vw, 20px);
+            cursor: pointer;
+        }
+
+        /* منطقة الطاولة */
+
+        #table-area {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+        }
+
+        #game-table {
+            position: relative;
+            width: 95%;
+            height: 95%;
+            background: transparent;
+            overflow: visible;
+        }
+
+        /* اللاعبون المنافسون */
+
+        .opponent {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            z-index: 2;
+            font-size: 13px;
+            color: white;
+        }
+
+        .opponent-avatar {
+            width: clamp(40px, 12vw, 55px);
+            height: clamp(40px, 12vw, 55px);
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e2c47b;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+            background: #17251f;
+        }
+
+        .opponent-top {
+            top: 2%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .opponent-left {
+            left: 2%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .opponent-right {
+            right: 2%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* مجموعة السحب والرمي (بنفس حجم أوراق اللاعب) */
+
+        #deck-area {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        #draw-pile,
+        #discard-pile {
+            width: var(--card-w);
+            height: var(--card-h);
+            border-radius: 6px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        #discard-pile {
+            border: 2px solid #d6b66a;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        #draw-pile img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 6px;
+            display: block;
+        }
+
+        /* منطقة اللاعب */
+
+        #player-area {
+            flex: 0 0 auto;
+            height: calc(var(--card-h) * 1.85 + 34px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            padding: 0 0 4px;
+        }
+
+        #player-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 90%;
+            font-size: clamp(12px, 3vw, 15px);
+            color: #49351b;
+        }
+
+        /* أوراق اللاعب: سطران */
+
+        #player-cards {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 98%;
+        }
+
+        .card-row {
+            display: flex;
+            direction: rtl;               /* أول ورقة في اليمين */
+            justify-content: center;
+            width: 100%;
+        }
+
+        .card-row + .card-row {
+            margin-top: calc(var(--card-h) * -0.15);   /* تداخل بسيط بين السطرين */
+        }
+
+        .playing-card {
+            position: relative;
+            flex: 0 0 auto;
+            width: var(--card-w);
+            height: var(--card-h);
+            object-fit: contain;
+            border-radius: 6px;
+            transition: transform 0.2s ease;
+            cursor: pointer;
+        }
+
+        /* تداخل أفقي: الورقة تغطي 25% من التي بجانبها */
+        .card-row .playing-card:not(:first-child) {
+            margin-inline-start: calc(var(--card-w) * -0.25);
+        }
+
+        .playing-card:hover {
+            transform: translateY(-12px);
+            z-index: 500 !important;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<main id="game">
+
+    <!-- الشريط العلوي -->
+
+    <header id="top-bar">
+
+        <div id="score-board">
+            <span>فريقنا: 0</span>
+            <span>الفريق المنافس: 0</span>
+        </div>
+
+        <div id="settings">
+            <button>⚙️</button>
+            <button>🔊</button>
+            <button>💬</button>
+        </div>
+
+    </header>
+
+    <!-- منطقة الطاولة -->
+
+    <section id="table-area">
+
+        <div id="game-table">
+
+            <!-- اللاعب الثاني -->
+
+            <div class="opponent opponent-top">
+                <img class="opponent-avatar"
+                     src="avatar/avatar1.jpg"
+                     alt="Player 2">
+
+                <span>اللاعب الثاني</span>
+            </div>
+
+            <!-- اللاعب الثالث -->
+
+            <div class="opponent opponent-left">
+                <img class="opponent-avatar"
+                     src="avatar/avatar2.jpg"
+                     alt="Player 3">
+
+                <span>اللاعب الثالث</span>
+            </div>
+
+            <!-- اللاعب الرابع -->
+
+            <div class="opponent opponent-right">
+                <img class="opponent-avatar"
+                     src="avatar/avatar3.jpg"
+                     alt="Player 4">
+
+                <span>اللاعب الرابع</span>
+            </div>
+
+            <!-- مجموعة السحب والرمي -->
+
+            <div id="deck-area">
+
+                <div id="draw-pile">
+                    <img src="card/backcard1.webp" alt="Back">
+                </div>
+
+                <div id="discard-pile"></div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- منطقة اللاعب الأساسي -->
+
+    <footer id="player-area">
+
+        <div id="player-info">
+            <span>اسم اللاعب</span>
+            <span id="cards-count">13 ورقة</span>
+        </div>
+
+        <div id="player-cards">
+            <div class="card-row" id="row-top"></div>
+            <div class="card-row" id="row-bottom"></div>
+        </div>
+
+    </footer>
+
+</main>
+
+<script>
+
     // ===== إنشاء المجموعة =====
 
     const suits = ["pick", "coeur", "carreau", "trefle"];
@@ -422,6 +754,11 @@
     const playerHand = sortHand(deck.splice(0, 13));
     renderHand(playerHand);
 
+</script>
+
+</body>
+</html>
+    
 </script>
 
 </body>
