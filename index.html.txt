@@ -4,314 +4,272 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rami Game</title>
+    <style>
+        body {
+            background: #17251f;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        #game {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #top-bar {
+            height: 12%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 25px;
+        }
+
+        #score-board {
+            display: flex;
+            gap: 25px;
+            font-size: 18px;
+        }
+
+        #score-board span {
+            background: rgba(214, 182, 106, 0.15);
+            border: 1px solid #d6b66a;
+            border-radius: 8px;
+            padding: 8px 12px;
+        }
+
+        #settings {
+            display: flex;
+            gap: 12px;
+        }
+
+        #settings button {
+            background: #d6b66a;
+            border: none;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        #table-area {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        #game-table {
+            position: relative;
+            width: 95%;
+            height: 95%;
+            background-color: #315b43;
+            background-image: url("table-icon/table.jpg");
+            background-size: 100% 100%;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .opponent {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            z-index: 2;
+            font-size: 13px;
+            color: white;
+        }
+
+        .opponent-avatar {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e2c47b;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+            background: #17251f;
+        }
+
+        .opponent-top {
+            top: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .opponent-left {
+            left: 2%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .opponent-right {
+            right: 2%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        #deck-area {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            gap: 35px;
+        }
+
+        #draw-pile,
+        #discard-pile {
+            width: 65px;
+            height: 90px;
+            border: 2px solid #d6b66a;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        #player-area {
+            height: 22%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        #player-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 90%;
+            font-size: 15px;
+            color: #e8d5a5;
+        }
+
+        #player-cards {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 95%;
+            height: 75%;
+            gap: 5px;
+            direction: ltr;
+        }
+
+        .playing-card {
+            height: 90%;
+            max-width: 9%;
+            object-fit: contain;
+            border-radius: 6px;
+            transition: transform 0.2s ease;
+            cursor: pointer;
+        }
+
+        .playing-card:hover {
+            transform: translateY(-12px);
+        }
+    </style>
 </head>
 <body>
 <main id="game">
 
-        <header id="top-bar">
-            <div id="score-board">
-                <span>فريقنا: 0</span>
-                <span>الفريق المنافس: 0</span>
+    <header id="top-bar">
+        <div id="score-board">
+            <span>فريقنا: 0</span>
+            <span>الفريق المنافس: 0</span>
+        </div>
+
+        <div id="settings">
+            <button>⚙️</button>
+            <button>🔊</button>
+            <button>💬</button>
+        </div>
+    </header>
+
+    <section id="table-area">
+        <div id="game-table">
+
+            <div class="opponent opponent-top">
+                <img class="opponent-avatar" src="avatar/avatar1.jpg" alt="Player 2">
+                <span>اللاعب الثاني</span>
             </div>
 
-            <div id="settings">
-                <button>⚙️</button>
-                <button>🔊</button>
-                <button>💬</button>
+            <div class="opponent opponent-left">
+                <img class="opponent-avatar" src="avatar/avatar2.jpg" alt="Player 3">
+                <span>اللاعب الثالث</span>
             </div>
-        </header>
 
-        <section id="table-area">
-            <div id="game-table">
-
-    <div class="opponent opponent-top">
-        <img class="opponent-avatar" src="avatar/avatar1.jpg" alt="Player 2">
-        <span>اللاعب الثاني</span>
-    </div>
-
-    <div class="opponent opponent-left">
-        <img class="opponent-avatar" src="avatar/avatar2.jpg" alt="Player 3">
-        <span>اللاعب الثالث</span>
-    </div>
-
-    <div class="opponent opponent-right">
-        <img class="opponent-avatar" src="avatar/avatar3.jpg" alt="Player 4">
-        <span>اللاعب الرابع</span>
-    </div>
-
-    <div id="deck-area">
-        <div id="draw-pile"></div>
-        <div id="discard-pile"></div>
-    </div>
-
-</div>
-
-    <div class="opponent opponent-left">
-        <div class="opponent-avatar">👤</div>
-        <span>اللاعب الثالث</span>
-    </div>
-
-    <div class="opponent opponent-right">
-        <div class="opponent-avatar">👤</div>
-        <span>اللاعب الرابع</span>
-    </div>
-
-    <div id="deck-area">
-        <div id="draw-pile"></div>
-        <div id="discard-pile"></div>
-    </div>
-
-</div>
-        </section>
-
-        <footer id="player-area">
-            <div id="player-info">
-                <span>اسم اللاعب</span>
-                <span>13 ورقة</span>
+            <div class="opponent opponent-right">
+                <img class="opponent-avatar" src="avatar/avatar3.jpg" alt="Player 4">
+                <span>اللاعب الرابع</span>
             </div>
-<div id="player-cards">
-        <img class="playing-card" src="card/cardApick.webp" alt="Card">
-        <img class="playing-card" src="card/card2pick.webp" alt="Card">
-        <img class="playing-card" src="card/card3pick.webp" alt="Card">
-        <img class="playing-card" src="card/card4pick.webp" alt="Card">
-        <img class="playing-card" src="card/card5pick.webp" alt="Card">
-        <img class="playing-card" src="card/card6pick.webp" alt="Card">
-        <img class="playing-card" src="card/card7pick.webp" alt="Card">
-        <img class="playing-card" src="card/card8pick.webp" alt="Card">
-        <img class="playing-card" src="card/card9pick.webp" alt="Card">
-        <img class="playing-card" src="card/card10pick.webp" alt="Card">
-        <img class="playing-card" src="card/cardJpick.webp" alt="Card">
-        <img class="playing-card" src="card/cardQpick.webp" alt="Card">
-        <img class="playing-card" src="card/cardKpick.webp" alt="Card">
-    </div>
-</footer>
 
-           .opponent-avatar {
-    width: 55px;
-    height: 55px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid #d6b66a;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
-    background: #17251f;
-}
+            <div id="deck-area">
+                <div id="draw-pile"></div>
+                <div id="discard-pile"></div>
+            </div>
 
-    body {
-        background: #17251f;
-        color: #ffffff;
-        font-family: Arial, sans-serif;
-        min-height: 100vh;
-        overflow: hidden;
-    }
-#game {
-        width: 100%;
-        height: 100vh;
-        display: flex;
-        flex-direction: column;
-    }
+        </div>
+    </section>
 
-    #top-bar {
-        height: 12%;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px 25px;
-    }
+    <footer id="player-area">
+        <div id="player-info">
+            <span>اسم اللاعب</span>
+            <span>13 ورقة</span>
+        </div>
 
-    #score-board {
-        display: flex;
-        gap: 25px;
-        font-size: 18px;
-    }
+        <div id="player-cards">
+            <img class="playing-card" src="card/cardApick.webp" alt="Card">
+            <img class="playing-card" src="card/card2pick.webp" alt="Card">
+            <img class="playing-card" src="card/card3pick.webp" alt="Card">
+            <img class="playing-card" src="card/card4pick.webp" alt="Card">
+            <img class="playing-card" src="card/card5pick.webp" alt="Card">
+            <img class="playing-card" src="card/card6pick.webp" alt="Card">
+            <img class="playing-card" src="card/card7pick.webp" alt="Card">
+            <img class="playing-card" src="card/card8pick.webp" alt="Card">
+            <img class="playing-card" src="card/card9pick.webp" alt="Card">
+            <img class="playing-card" src="card/card10pick.webp" alt="Card">
+            <img class="playing-card" src="card/cardJpick.webp" alt="Card">
+            <img class="playing-card" src="card/cardQpick.webp" alt="Card">
+            <img class="playing-card" src="card/cardKpick.webp" alt="Card">
+        </div>
+    </footer>
 
-    #settings {
-        display: flex;
-        gap: 12px;
-    }
+</main>
 
-    #settings button {
-        background: #d6b66a;
-        border: none;
-        border-radius: 10px;
-        padding: 10px;
-        font-size: 20px;
-        cursor: pointer;
-    }
-
-    #table-area {
-        flex: 1;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 10px;
-    }
-
-    #game-table {
-        width: 95%;
-        height: 95%;
-        background-image: url("table+icon/table.jpg");
-        background-size: 100% 100%;
-        background-position: center;
-        background-repeat: no-repeat;
-    }
-
-    #player-area {
-        height: 22%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-    }
-#player-info {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        width: 90%;
-        font-size: 15px;
-        color: #e8d5a5;
-    }
-
-    #player-cards {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        width: 95%;
-        height: 75%;
-        gap: 5px;
-        direction: ltr;
-    }
-
-    .playing-card {
-        height: 90%;
-        max-width: 9%;
-        object-fit: contain;
-        border-radius: 6px;
-        transition: transform 0.2s ease;
-        cursor: pointer;
-    }
-
-    .playing-card:hover {
-        transform: translateY(-12px);
-    }
-.opponent {
-        position: absolute;
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        z-index: 2;
-        font-size: 13px;
-        color: white;
-    }
-
-    ..opponent-avatar {
-    width: 55px;
-    height: 55px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid #d6b66a;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
-    background: #17251f;
-}
-
-    .opponent-top {
-        top: 5%;
-        left: 50%;
-        transform: translateX(-50%);
-        flex-direction: column;
-    }
-
-    .opponent-left {
-        left: 2%;
-        top: 50%;
-        transform: translateY(-50%);
-        flex-direction: column;
-    }
-
-    .opponent-right {
-        right: 2%;
-        top: 50%;
-        transform: translateY(-50%);
-        flex-direction: column;
-    }
-
-    #game-table {
-        position: relative;
-    }
-
-    #deck-area {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        display: flex;
-        align-items: center;
-        gap: 35px;
-    }
-
-    #draw-pile,
-    #discard-pile {
-        width: 65px;
-        height: 90px;
-        border: 2px solid #d6b66a;
-        border-radius: 6px;
-    }
-#game-table {
-        border-radius: 18px;
-        overflow: hidden;
-        background-color: #315b43;
-        background-size: 100% 100%;
-    }
-
-    .opponent-avatar {
-        border: 2px solid #e2c47b;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-    }
-
-    #draw-pile,
-    #discard-pile {
-        background: rgba(255, 255, 255, 0.08);
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-    }
-
-    #score-board span {
-        background: rgba(214, 182, 106, 0.15);
-        border: 1px solid #d6b66a;
-        border-radius: 8px;
-        padding: 8px 12px;
-    }
-</style>
 <script>
-const suits = ["pick", "coeur", "carreau", "trèfle"];
+    const suits = ["pick", "coeur", "carreau", "trefle"];
 
-const ranks = [
-    "A", "2", "3", "4", "5", "6", "7",
-    "8", "9", "10", "J", "Q", "K"
-];
+    const ranks = [
+        "A", "2", "3", "4", "5", "6", "7",
+        "8", "9", "10", "J", "Q", "K"
+    ];
 
-let deck = [];
+    let deck = [];
 
-for (let pack = 1; pack <= 2; pack++) {
-
-    for (const suit of suits) {
-
-        for (const rank of ranks) {
-
-            deck.push({
-                id: `${pack}-${rank}-${suit}`,
-                rank: rank,
-                suit: suit,
-                image: `card/card${rank}${suit}.webp`,
-                pack: pack
-            });
-
+    for (let pack = 1; pack <= 2; pack++) {
+        for (const suit of suits) {
+            for (const rank of ranks) {
+                deck.push({
+                    id: `${pack}-${rank}-${suit}`,
+                    rank: rank,
+                    suit: suit,
+                    image: `card/card${rank}${suit}.webp`,
+                    pack: pack
+                });
+            }
         }
-
     }
 
-}
-
-console.log("عدد الأوراق:", deck.length);
+    console.log("عدد الأوراق:", deck.length); // 104
 </script>
 </body>
 </html>
